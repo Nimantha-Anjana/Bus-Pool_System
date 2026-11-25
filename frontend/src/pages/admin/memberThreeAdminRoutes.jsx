@@ -6,8 +6,8 @@ import AssignmentDetails from "./assignments/AssignmentDetails";
 import AssignmentHistory from "./assignments/AssignmentHistory";
 import LiveTracking from "./tracking/LiveTracking";
 import NotificationList from "./notifications/NotificationList";
-import ActivityLogs from "./logs/ActivityLogs";
-import EmailLogs from "./logs/EmailLogs";
+import ActivityLogs from "./audit-logs/ActivityLogs";
+import EmailLogs from "./audit-logs/EmailLogs";
 
 // Assignments, Live GPS Tracking, Notifications, Activity Logs, Email Logs.
 // Used inside <Route path="/admin" element={<AdminLayout />}> in App.jsx, ABOVE the catch-all ComingSoon route.
