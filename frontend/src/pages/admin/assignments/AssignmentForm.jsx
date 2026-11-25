@@ -64,15 +64,17 @@ export default function AssignmentForm() {
   const dEnd = useDebounced(end, 500);
   const periodInvalid = Boolean(custom && start && end && new Date(end) <= new Date(start));
 
+  const sendPeriod = custom && !(reassign && original && dStart === toInputDateTime(original.assignedStartAt) && dEnd === toInputDateTime(original.assignedEndAt));
+
   const availability = useAsync(() => {
     if (!tourId || periodInvalid) return Promise.resolve(null);
     return getAvailability({
       tourId,
-      from: custom ? fromInputDateTime(dStart) : undefined,
-      to: custom ? fromInputDateTime(dEnd) : undefined,
+      from: sendPeriod ? fromInputDateTime(dStart) : undefined,
+      to: sendPeriod ? fromInputDateTime(dEnd) : undefined,
       excludeAssignmentId: reassign ? id : undefined,
     });
-  }, [tourId, custom, dStart, dEnd, periodInvalid, id]);
+  }, [tourId, sendPeriod, dStart, dEnd, periodInvalid, id]);
 
   const avail = availability.data;
   const periodEnd = avail?.period?.end ? new Date(avail.period.end) : null;
@@ -123,8 +125,8 @@ export default function AssignmentForm() {
   if (reassign && original) {
     if (String(busId) !== String(original.busId)) changes.busId = Number(busId);
     if (String(driverId) !== String(original.driverId)) changes.driverId = Number(driverId);
-    if (start && new Date(start).getTime() !== new Date(original.assignedStartAt).getTime()) changes.assignedStartAt = fromInputDateTime(start);
-    if (end && new Date(end).getTime() !== new Date(original.assignedEndAt).getTime()) changes.assignedEndAt = fromInputDateTime(end);
+    if (start && start !== toInputDateTime(original.assignedStartAt)) changes.assignedStartAt = fromInputDateTime(start);
+    if (end && end !== toInputDateTime(original.assignedEndAt)) changes.assignedEndAt = fromInputDateTime(end);
   }
   const unchanged = reassign && Object.keys(changes).length === 0;
 
