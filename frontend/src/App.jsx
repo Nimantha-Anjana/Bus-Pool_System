@@ -4,6 +4,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import DriverLayout from "./layouts/DriverLayout";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import { memberThreeAdminRoutes } from "./pages/admin/memberThreeAdminRoutes";
 import DriverDashboard from "./pages/driver/DriverDashboard";
 
 function ComingSoon() {
@@ -24,6 +25,7 @@ function App() {
 
       <Route path="/admin" element={<AdminLayout />}>
         <Route path="dashboard" element={<AdminDashboard />} />
+        {memberThreeAdminRoutes}
         <Route path="*" element={<ComingSoon />} />
       </Route>
 

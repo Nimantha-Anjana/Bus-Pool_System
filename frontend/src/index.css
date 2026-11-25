@@ -659,3 +659,5 @@ button {
     padding: 16px;
   }
 }
+.icon-button { position: relative; }
+.notification-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #d92d20; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
