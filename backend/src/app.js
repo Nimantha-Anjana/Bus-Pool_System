@@ -20,26 +20,54 @@ const errorHandler = require("./middleware/error.middleware");
 
 const app = express();
 
+// Behind a reverse proxy / load balancer (Nginx, Render, ...) set TRUST_PROXY=1 so that req.ip is the
+// real client address (needed by the rate limiters and the activity log).
+if (process.env.TRUST_PROXY) {
+  const value = process.env.TRUST_PROXY;
+  app.set("trust proxy", /^\d+$/.test(value) ? Number(value) : value === "true" ? true : value);
+}
+
 // Security headers
 app.use(helmet());
 
 // Frontend connection
 app.use(
   cors({
-    origin: environment.frontendUrl,
+    // Exact-match allow-list (never "*": the refresh cookie needs credentials)
+    origin: (origin, callback) => {
+      // no Origin header = same-origin / curl / mobile app / e-mail link: not a browser cross-site call
+      if (!origin || environment.frontendUrls.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    maxAge: 600,
   })
 );
 
-// Request logging
+// Log slow requests (threshold: SLOW_REQUEST_MS, default 1000 ms) so performance problems show up in the logs
+app.use((req, res, next) => {
+  const started = process.hrtime.bigint();
+  res.on("finish", () => {
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    if (ms >= environment.slowRequestMs)
+      console.warn(`SLOW REQUEST ${req.method} ${req.originalUrl} ${res.statusCode} ${ms.toFixed(0)}ms`);
+  });
+  next();
+});
+
+// Request logging (readable in development, standard access-log format elsewhere; silent in tests)
 if (environment.nodeEnv === "development") {
   app.use(morgan("dev"));
+} else if (environment.nodeEnv !== "test") {
+  app.use(morgan("combined"));
 }
 
 // Request body parsing
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+// Every JSON payload in this API is small (uploads use multipart/form-data), so keep the limit low.
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
 // Cookie parsing
 app.use(cookieParser());
@@ -63,6 +91,11 @@ app.get("/", (req, res) => {
 });
 
 // API routes
+// Interactive API documentation (Swagger UI) - disabled in production unless ENABLE_API_DOCS=true
+if (environment.enableApiDocs) {
+  app.use("/api/docs", require("./routes/docs.routes"));
+}
+
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);

@@ -1,6 +1,8 @@
 const app = require("./src/app");
 const environment = require("./src/config/environment");
 const { connectDatabase } = require("./src/config/database");
+const { startJobs } = require("./src/services/jobs.service");
+const { reportError } = require("./src/utils/error-reporter");
 
 
 require("./src/models");
@@ -21,8 +23,14 @@ const startServer = async () => {
       console.log("----------------------------------------");
     });
 
+    // Reminders, e-mail retry, expired-link alerts and clean-up
+    startJobs();
+
     const shutdown = (signal) => {
       console.log(`${signal} received. Shutting down server...`);
+
+      // Do not hang forever if a connection refuses to close
+      setTimeout(() => process.exit(1), 10000).unref();
 
       server.close(async () => {
         try {
@@ -45,5 +53,18 @@ const startServer = async () => {
     process.exit(1);
   }
 };
+
+// Log (instead of silently dying on) errors nobody caught
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason);
+  reportError(reason, "unhandledRejection");
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught exception:", error);
+  reportError(error, "uncaughtException");
+  // give the webhook a moment to leave before the process exits
+  setTimeout(() => process.exit(1), 500);
+});
 
 startServer();

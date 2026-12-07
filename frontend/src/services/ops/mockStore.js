@@ -282,6 +282,19 @@ const validate = ({ tourId, busId, driverId, start, end, excludeId }) => {
 
 const tourWindow = (tour) => [new Date(tour.startAt), new Date(tour.endAt)];
 
+// Fields the Bus Owner / Bus pages need on top of what the assignment pages use
+owners.forEach((o, i) => Object.assign(o, { address: "Colombo, Sri Lanka", nic: null, businessRegistrationNo: `PV-${10000 + i}`, notes: null, createdAt: ago((60 - i * 7) * D), updatedAt: ago(5 * D), ...o }));
+buses.forEach((b, i) => Object.assign(b, { facilities: b.airConditioned ? ["AC", "WiFi", "USB Charging"] : ["Reclining seats"], images: [], description: null, createdAt: ago((40 - i * 4) * D), updatedAt: ago(3 * D), ...b }));
+
+// Used by services/admin/mockFleet.js (Bus Owners, Buses) so both modules share one data set
+export const mockCore = {
+  owners, buses, nextId,
+  activeAssignmentsOfBus: (busId) => assignments.filter((a) => a.busId === busId && ["pending", "confirmed"].includes(a.assignmentStatus)).length,
+  activeAssignmentsOfOwner: (ownerId) => assignments.filter((a) => a.ownerId === ownerId && ["pending", "confirmed"].includes(a.assignmentStatus)).length,
+  anyAssignmentOfBus: (busId) => assignments.some((a) => a.busId === busId),
+  anyAssignmentOfOwner: (ownerId) => assignments.some((a) => a.ownerId === ownerId),
+};
+
 /* ---------- public mock API ---------- */
 const textOf = (d) => [d.tour.tourCode, d.tour.tourName, d.tour.startLocation, d.tour.destination, d.bus.registrationNumber, d.bus.busName, d.owner.ownerName, d.driver.user.firstName, d.driver.user.lastName, `A-${d.id}`].join(" ").toLowerCase();
 

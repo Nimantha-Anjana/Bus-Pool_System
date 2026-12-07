@@ -6,6 +6,7 @@ import DriverLayout from "./layouts/DriverLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import { memberTwoAdminRoutes } from "./pages/admin/memberTwoAdminRoutes";
 import { memberThreeAdminRoutes } from "./pages/admin/memberThreeAdminRoutes";
+import { memberOneAdminRoutes } from "./pages/admin/memberOneAdminRoutes";
 import DriverDashboard from "./pages/driver/DriverDashboard";
 import { driverPortalRoutes, driverLoginRoute } from "./pages/driver/driverRoutes";
 
@@ -28,6 +29,7 @@ function App() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route path="dashboard" element={<AdminDashboard />} />
         {memberTwoAdminRoutes}
+        {memberOneAdminRoutes}
         {memberThreeAdminRoutes}
         <Route path="*" element={<ComingSoon />} />
       </Route>
