@@ -4,8 +4,10 @@ import AdminLayout from "./layouts/AdminLayout";
 import DriverLayout from "./layouts/DriverLayout";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import { memberTwoAdminRoutes } from "./pages/admin/memberTwoAdminRoutes";
 import { memberThreeAdminRoutes } from "./pages/admin/memberThreeAdminRoutes";
 import DriverDashboard from "./pages/driver/DriverDashboard";
+import { driverPortalRoutes, driverLoginRoute } from "./pages/driver/driverRoutes";
 
 function ComingSoon() {
   return (
@@ -25,12 +27,16 @@ function App() {
 
       <Route path="/admin" element={<AdminLayout />}>
         <Route path="dashboard" element={<AdminDashboard />} />
+        {memberTwoAdminRoutes}
         {memberThreeAdminRoutes}
         <Route path="*" element={<ComingSoon />} />
       </Route>
 
+      {driverLoginRoute}
+
       <Route path="/driver" element={<DriverLayout />}>
         <Route path="dashboard" element={<DriverDashboard />} />
+        {driverPortalRoutes}
         <Route path="*" element={<ComingSoon />} />
       </Route>
 
